@@ -1,0 +1,822 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Contribution & Loan Manager</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f2f5fa;
+    color: #222;
+}
+
+header {
+    background: #092c50;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+header h2 {
+    margin-bottom: 6px;
+}
+
+nav {
+    background: #064b7a;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+nav button {
+    background: transparent;
+    color: white;
+    border: none;
+    padding: 15px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+nav button:hover {
+    background: #087bb5;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+h3 {
+    margin-bottom: 15px;
+    color: #092c50;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 9px;
+    box-shadow: 0 2px 8px #0001;
+}
+
+.card p {
+    color: #666;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.card h2 {
+    color: #087bb5;
+    font-size: 23px;
+}
+
+.panel {
+    background: white;
+    padding: 20px;
+    border-radius: 9px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px #0001;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin: 7px 0 15px;
+}
+
+label {
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.btn {
+    background: #087bb5;
+    color: white;
+    border: none;
+    padding: 11px 17px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 3px;
+}
+
+.btn:hover {
+    background: #064b7a;
+}
+
+.danger {
+    background: #d83232;
+}
+
+.success {
+    background: #16834b;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+}
+
+th {
+    background: #092c50;
+    color: white;
+}
+
+.status {
+    padding: 5px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.paid {
+    background: #d6f5df;
+    color: #087a37;
+}
+
+.overdue {
+    background: #ffe0e0;
+    color: #b50000;
+}
+
+.pending {
+    background: #fff0c9;
+    color: #865d00;
+}
+
+.search {
+    max-width: 400px;
+}
+
+small {
+    color: #666;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #777;
+}
+
+@media(max-width:600px) {
+    nav button {
+        padding: 12px 8px;
+        font-size: 12px;
+    }
+
+    .container {
+        padding: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>DAILY CONTRIBUTION MANAGER</h2>
+    <p>Customer Loan & Daily Repayment System</p>
+</header>
+
+<nav>
+    <button onclick="showPage('dashboard')">Dashboard</button>
+    <button onclick="showPage('register')">Register Customer</button>
+    <button onclick="showPage('customers')">Customers</button>
+    <button onclick="showPage('payments')">Record Payment</button>
+    <button onclick="showPage('reports')">Reports</button>
+</nav>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section active">
+    <h3>Business Dashboard</h3>
+
+    <div class="cards">
+        <div class="card">
+            <p>Total Customers</p>
+            <h2 id="totalCustomers">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Money Given Out</p>
+            <h2 id="totalLoans">₦0</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Money Collected</p>
+            <h2 id="totalCollected">₦0</h2>
+        </div>
+
+        <div class="card">
+            <p>Outstanding Balance</p>
+            <h2 id="outstanding">₦0</h2>
+        </div>
+
+        <div class="card">
+            <p>Overdue Customers</p>
+            <h2 id="overdueCount">0</h2>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Recent Payments</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Amount Paid</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+                <tbody id="recentPayments"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- REGISTER CUSTOMER -->
+<div id="register" class="section">
+    <div class="panel">
+        <h3>Register New Customer</h3>
+
+        <form id="customerForm">
+            <label>Customer Full Name</label>
+            <input id="name" required placeholder="Enter full name">
+
+            <label>Phone Number</label>
+            <input id="phone" required placeholder="Enter phone number">
+
+            <label>Address</label>
+            <input id="address" placeholder="Customer address">
+
+            <label>Amount Given to Customer (₦)</label>
+            <input id="loan" type="number" min="0.01"
+                   step="0.01" required>
+
+            <label>Total Amount Customer Must Repay (₦)</label>
+            <input id="repay" type="number" min="0.01"
+                   step="0.01" required>
+
+            <label>Daily Repayment Duration (Days)</label>
+            <input id="duration" type="number" min="1"
+                   step="1" required>
+
+            <label>First Repayment Date</label>
+            <input id="startDate" type="date" required>
+
+            <button class="btn" type="submit">
+                Register Customer
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- CUSTOMERS -->
+<div id="customers" class="section">
+    <h3>Registered Customers</h3>
+
+    <input class="search" id="customerSearch"
+           placeholder="Search customer name or phone..."
+           oninput="renderCustomers()">
+
+    <div class="panel table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Loan</th>
+                    <th>Total Repayment</th>
+                    <th>Paid</th>
+                    <th>Balance</th>
+                    <th>Daily Due</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="customerTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- PAYMENTS -->
+<div id="payments" class="section">
+    <div class="panel">
+        <h3>Record Customer Payment</h3>
+
+        <label>Select Customer</label>
+        <select id="paymentCustomer">
+            <option value="">Select Customer</option>
+        </select>
+
+        <div id="paymentInfo"></div>
+
+        <label>Amount Received (₦)</label>
+        <input id="paymentAmount" type="number"
+               min="0.01" step="0.01" placeholder="Enter amount">
+
+        <label>Payment Date</label>
+        <input id="paymentDate" type="date">
+
+        <button class="btn success" onclick="recordPayment()">
+            Save Payment
+        </button>
+    </div>
+
+    <div class="panel">
+        <h3>Payment History</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Date & Time Recorded</th>
+                    </tr>
+                </thead>
+                <tbody id="paymentHistory"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- REPORTS -->
+<div id="reports" class="section">
+    <h3>Business Reports</h3>
+
+    <div class="cards">
+        <div class="card">
+            <p>Total Amount Expected</p>
+            <h2 id="expectedReport">₦0</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Received</p>
+            <h2 id="receivedReport">₦0</h2>
+        </div>
+
+        <div class="card">
+            <p>Remaining to Collect</p>
+            <h2 id="remainingReport">₦0</h2>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Customer Repayment Report</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Expected by Today</th>
+                        <th>Paid</th>
+                        <th>Balance</th>
+                        <th>Missed Installments</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="reportTable"></tbody>
+            </table>
+        </div>
+        <button class="btn" onclick="window.print()">Print Report</button>
+        <button class="btn success" onclick="exportCSV()">Download CSV</button>
+    </div>
+</div>
+
+</div>
+
+<footer>
+    Daily Contribution Manager | Customer Records System
+</footer>
+
+<script>
+const KEY = "dailyContributionManagerV1";
+
+let customers = [];
+let payments = [];
+
+try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+    customers = Array.isArray(saved.customers) ? saved.customers : [];
+    payments = Array.isArray(saved.payments) ? saved.payments : [];
+} catch (error) {
+    alert("Saved data could not be read. Please check your browser storage.");
+}
+
+const money = amount =>
+    "₦" + Number(amount || 0).toLocaleString("en-NG", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+function saveData() {
+    localStorage.setItem(KEY, JSON.stringify({
+        customers, payments
+    }));
+}
+
+function showPage(page) {
+    document.querySelectorAll(".section").forEach(section =>
+        section.classList.remove("active")
+    );
+
+    document.getElementById(page).classList.add("active");
+    refresh();
+}
+
+function today() {
+    const d = new Date();
+    const offset = d.getTimezoneOffset();
+    return new Date(d.getTime() - offset * 60000)
+        .toISOString().slice(0, 10);
+}
+
+function customerPayments(id) {
+    return payments
+        .filter(p => p.customerId === id)
+        .reduce((sum, p) => sum + Number(p.amount), 0);
+}
+
+function customerStatus(c) {
+    const paid = customerPayments(c.id);
+    const balance = Math.max(0, c.repay - paid);
+
+    if (balance <= 0.009) return "Completed";
+
+    const days = Math.max(
+        0,
+        Math.floor(
+            (new Date(today() + "T00:00:00") -
+             new Date(c.startDate + "T00:00:00")) / 86400000
+        ) + 1
+    );
+
+    const expected = Math.min(c.duration, days) * c.daily;
+    return paid + 0.009 >= expected ? "On Track" : "Overdue";
+}
+
+function expectedByToday(c) {
+    const days = Math.max(0, Math.floor(
+        (new Date(today() + "T00:00:00") -
+         new Date(c.startDate + "T00:00:00")) / 86400000
+    ) + 1);
+
+    return Math.min(c.duration, days) * c.daily;
+}
+
+function missedInstallments(c) {
+    const expected = expectedByToday(c);
+    const paid = customerPayments(c.id);
+    return Math.max(0, Math.ceil((expected - paid - 0.009) / c.daily));
+}
+
+// REGISTER CUSTOMER
+document.getElementById("customerForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const loan = Number(document.getElementById("loan").value);
+    const repay = Number(document.getElementById("repay").value);
+    const duration = Number(document.getElementById("duration").value);
+
+    if (loan <= 0 || repay <= 0 || duration < 1 ||
+        !Number.isInteger(duration)) {
+        alert("Enter valid loan, repayment and duration values.");
+        return;
+    }
+
+    if (repay < loan) {
+        alert("Total repayment cannot be less than the loan amount.");
+        return;
+    }
+
+    const customer = {
+        id: crypto.randomUUID(),
+        name: document.getElementById("name").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        address: document.getElementById("address").value.trim(),
+        loan,
+        repay,
+        duration,
+        daily: repay / duration,
+        startDate: document.getElementById("startDate").value
+    };
+
+    if (!customer.name || !customer.phone || !customer.startDate) {
+        alert("Please complete all required fields.");
+        return;
+    }
+
+    customers.push(customer);
+    saveData();
+
+    this.reset();
+    alert("Customer registered successfully!");
+    showPage("customers");
+});
+
+// CUSTOMER LIST
+function renderCustomers() {
+    const search = document.getElementById("customerSearch")
+        .value.toLowerCase();
+
+    const list = customers.filter(c =>
+        c.name.toLowerCase().includes(search) ||
+        c.phone.toLowerCase().includes(search)
+    );
+
+    document.getElementById("customerTable").innerHTML =
+        list.map(c => {
+            const paid = customerPayments(c.id);
+            const balance = Math.max(0, c.repay - paid);
+            const status = customerStatus(c);
+
+            return `
+            <tr>
+                <td>${escapeHTML(c.name)}</td>
+                <td>${escapeHTML(c.phone)}</td>
+                <td>${money(c.loan)}</td>
+                <td>${money(c.repay)}</td>
+                <td>${money(paid)}</td>
+                <td>${money(balance)}</td>
+                <td>${money(c.daily)}</td>
+                <td><span class="status ${status === "Completed" ? "paid" :
+                    status === "Overdue" ? "overdue" : "pending"}">
+                    ${status}</span></td>
+                <td>
+                    <button class="btn" onclick="selectCustomer('${c.id}')">
+                        Pay
+                    </button>
+                    <button class="btn danger"
+                        onclick="deleteCustomer('${c.id}')">
+                        Delete
+                    </button>
+                </td>
+            </tr>`;
+        }).join("");
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#39;"
+    })[char]);
+}
+
+function selectCustomer(id) {
+    document.getElementById("paymentCustomer").value = id;
+    showPage("payments");
+    updatePaymentInfo();
+}
+
+function deleteCustomer(id) {
+    if (!confirm("Delete this customer and all their payment records?")) return;
+
+    customers = customers.filter(c => c.id !== id);
+    payments = payments.filter(p => p.customerId !== id);
+    saveData();
+    refresh();
+}
+
+// PAYMENT CUSTOMER DROPDOWN
+function renderPaymentOptions() {
+    const select = document.getElementById("paymentCustomer");
+    const previous = select.value;
+
+    select.innerHTML = '<option value="">Select Customer</option>' +
+        customers.map(c =>
+            `<option value="${c.id}">${escapeHTML(c.name)} - ${escapeHTML(c.phone)}</option>`
+        ).join("");
+
+    if (customers.some(c => c.id === previous)) {
+        select.value = previous;
+    }
+
+    updatePaymentInfo();
+}
+
+document.getElementById("paymentCustomer")
+    .addEventListener("change", updatePaymentInfo);
+
+function updatePaymentInfo() {
+    const id = document.getElementById("paymentCustomer").value;
+    const c = customers.find(x => x.id === id);
+    const info = document.getElementById("paymentInfo");
+
+    if (!c) {
+        info.innerHTML = "";
+        return;
+    }
+
+    info.innerHTML = `
+        <div class="card" style="margin:12px 0">
+            <p>Daily repayment: ${money(c.daily)}</p>
+            <p>Total paid: ${money(customerPayments(c.id))}</p>
+            <p>Outstanding balance: ${money(Math.max(0, c.repay - customerPayments(c.id)))}</p>
+        </div>`;
+}
+
+// RECORD PAYMENT
+function recordPayment() {
+    const id = document.getElementById("paymentCustomer").value;
+    const amount = Number(document.getElementById("paymentAmount").value);
+    const date = document.getElementById("paymentDate").value;
+
+    const c = customers.find(x => x.id === id);
+
+    if (!c) {
+        alert("Please select a customer.");
+        return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Enter a valid payment amount.");
+        return;
+    }
+
+    if (!date || date > today()) {
+        alert("Enter a valid payment date that is not in the future.");
+        return;
+    }
+
+    const balance = c.repay - customerPayments(c.id);
+
+    if (amount > balance + 0.009) {
+        alert("Payment is greater than the customer's outstanding balance.");
+        return;
+    }
+
+    payments.push({
+        id: crypto.randomUUID(),
+        customerId: id,
+        amount,
+        date,
+        recordedAt: new Date().toLocaleString()
+    });
+
+    saveData();
+
+    document.getElementById("paymentAmount").value = "";
+    document.getElementById("paymentDate").value = today();
+
+    alert("Payment recorded successfully!");
+    refresh();
+}
+
+// PAYMENT HISTORY
+function renderPaymentHistory() {
+    const sorted = [...payments].reverse();
+
+    document.getElementById("paymentHistory").innerHTML =
+        sorted.map(p => {
+            const c = customers.find(x => x.id === p.customerId);
+            return `
+            <tr>
+                <td>${escapeHTML(c ? c.name : "Unknown")}</td>
+                <td>${money(p.amount)}</td>
+                <td>${escapeHTML(p.date)} / ${escapeHTML(p.recordedAt)}</td>
+            </tr>`;
+        }).join("");
+}
+
+// DASHBOARD
+function renderDashboard() {
+    const totalLoans = customers.reduce((s,c) => s + c.loan, 0);
+    const totalExpected = customers.reduce((s,c) => s + c.repay, 0);
+    const totalPaid = payments.reduce((s,p) => s + p.amount, 0);
+    const overdue = customers.filter(c =>
+        customerStatus(c) === "Overdue"
+    ).length;
+
+    document.getElementById("totalCustomers").textContent = customers.length;
+    document.getElementById("totalLoans").textContent = money(totalLoans);
+    document.getElementById("totalCollected").textContent = money(totalPaid);
+    document.getElementById("outstanding").textContent =
+        money(Math.max(0, totalExpected - totalPaid));
+    document.getElementById("overdueCount").textContent = overdue;
+
+    document.getElementById("recentPayments").innerHTML =
+        [...payments].reverse().slice(0, 10).map(p => {
+            const c = customers.find(x => x.id === p.customerId);
+            return `<tr>
+                <td>${escapeHTML(c ? c.name : "Unknown")}</td>
+                <td>${money(p.amount)}</td>
+                <td>${escapeHTML(p.date)} / ${escapeHTML(p.recordedAt)}</td>
+            </tr>`;
+        }).join("");
+}
+
+// REPORTS
+function renderReports() {
+    const expected = customers.reduce((s,c) => s + c.repay, 0);
+    const received = payments.reduce((s,p) => s + p.amount, 0);
+
+    document.getElementById("expectedReport").textContent = money(expected);
+    document.getElementById("receivedReport").textContent = money(received);
+    document.getElementById("remainingReport").textContent =
+        money(Math.max(0, expected - received));
+
+    document.getElementById("reportTable").innerHTML =
+        customers.map(c => {
+            const paid = customerPayments(c.id);
+            const balance = Math.max(0, c.repay - paid);
+            const status = customerStatus(c);
+
+            return `<tr>
+                <td>${escapeHTML(c.name)}</td>
+                <td>${money(expectedByToday(c))}</td>
+                <td>${money(paid)}</td>
+                <td>${money(balance)}</td>
+                <td>${missedInstallments(c)}</td>
+                <td>${status}</td>
+            </tr>`;
+        }).join("");
+}
+
+// CSV EXPORT
+function exportCSV() {
+    const rows = [
+        ["Customer", "Phone", "Loan", "Total Repayment",
+         "Paid", "Balance", "Missed Installments", "Status"]
+    ];
+
+    customers.forEach(c => {
+        const paid = customerPayments(c.id);
+        rows.push([
+            c.name, c.phone, c.loan, c.repay, paid,
+            Math.max(0, c.repay - paid),
+            missedInstallments(c), customerStatus(c)
+        ]);
+    });
+
+    const csv = rows.map(row =>
+        row.map(value => '"' + String(value).replace(/"/g, '""') + '"')
+            .join(",")
+    ).join("\r\n");
+
+    const blob = new Blob(["\uFEFF" + csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "daily-contribution-report.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+// REFRESH ALL
+function refresh() {
+    renderDashboard();
+    renderCustomers();
+    renderPaymentOptions();
+    renderPaymentHistory();
+    renderReports();
+}
+
+document.getElementById("paymentDate").value = today();
+document.getElementById("startDate").value = today();
+
+refresh();
+</script>
+
+</body>
+</html>
